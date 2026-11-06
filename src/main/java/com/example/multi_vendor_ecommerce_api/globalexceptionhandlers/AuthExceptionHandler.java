@@ -3,6 +3,7 @@ package com.example.multi_vendor_ecommerce_api.globalexceptionhandlers;
 import com.example.multi_vendor_ecommerce_api.Response.ErrorResponse;
 import com.example.multi_vendor_ecommerce_api.Response.Response;
 import com.example.multi_vendor_ecommerce_api.exceptions.*;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -87,11 +88,11 @@ public class AuthExceptionHandler {
     }
 
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Response> invalidRole() {
         Response errorResponse = ErrorResponse
                 .builder()
-                .message("invalid role please try again")
+                .message("this username or email already exists please try again")
                 .statusCode(HttpStatus.BAD_REQUEST.value())
                 .timeStamp(LocalDateTime.now())
                 .build();
@@ -100,4 +101,6 @@ public class AuthExceptionHandler {
                 .body(errorResponse);
 
     }
+
+
 }

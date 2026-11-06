@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -72,4 +73,8 @@ public class User {
     @JsonBackReference
     @OneToOne(mappedBy = "vendor")
     private VendorStore vendorStore;
+
+    // i added this because of soft delete
+    @Column(name = "is_deleted", nullable = false)
+    private boolean deleted = false;
 }

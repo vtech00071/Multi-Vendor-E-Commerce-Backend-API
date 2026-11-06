@@ -3,15 +3,15 @@ package com.example.multi_vendor_ecommerce_api.services;
 import com.example.multi_vendor_ecommerce_api.Response.Response;
 import com.example.multi_vendor_ecommerce_api.dtos.StoreRegistrationDto;
 import com.example.multi_vendor_ecommerce_api.dtos.StoreResponseDto;
-import com.example.multi_vendor_ecommerce_api.dtos.UsersResponse;
+import com.example.multi_vendor_ecommerce_api.entity.User;
+import com.example.multi_vendor_ecommerce_api.entity.VendorStore;
 import com.example.multi_vendor_ecommerce_api.enums.Roles;
 import com.example.multi_vendor_ecommerce_api.exceptions.BlankFieldException;
 import com.example.multi_vendor_ecommerce_api.exceptions.ForbiddenException;
+import com.example.multi_vendor_ecommerce_api.exceptions.StoreDoesNotExist;
 import com.example.multi_vendor_ecommerce_api.exceptions.UserDoestNotExist;
 import com.example.multi_vendor_ecommerce_api.mappers.StoreRegistrationDtoMapper;
 import com.example.multi_vendor_ecommerce_api.mappers.StoreResponseDtoMapper;
-import com.example.multi_vendor_ecommerce_api.entity.User;
-import com.example.multi_vendor_ecommerce_api.entity.VendorStore;
 import com.example.multi_vendor_ecommerce_api.mappers.UserDtoMapper;
 import com.example.multi_vendor_ecommerce_api.repositories.StoreRepository;
 import com.example.multi_vendor_ecommerce_api.repositories.UserRepository;
@@ -20,10 +20,14 @@ import lombok.Builder;
 import lombok.Data;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ReflectionUtils;
 
+import java.lang.reflect.Field;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 @Builder
 @Data
@@ -79,10 +83,108 @@ public class StoreService {
     public List<StoreResponseDto> getAllStores() {
 
         return storeRepository
-                .findAll()
+                .findByDeletedFalse()
                 .stream()
                 .map(storeResponseDtoMapper).toList();
     }
 
+    //this is to get the store by id
 
+    public StoreResponseDto getStoreById(Long id) {
+
+        VendorStore vendorStore = storeRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new StoreDoesNotExist("store does not exist please try again"));
+
+        return storeResponseDtoMapper.apply(vendorStore);
+
+    }
+
+    //starting from here we want to update the store information
+    public Response updateStoreName(Long id, StoreRegistrationDto newName) {
+        String updatedName = newName.name();
+        //here i want to check if the field is blank
+        if (updatedName == null || updatedName.isBlank()) {
+            throw new BlankFieldException("blank field please try again");
+        }
+        VendorStore updatedStore = storeRepository.findById(id)
+                .orElseThrow(() -> new StoreDoesNotExist("store does not exist please try again"));
+
+        vendorStore.setName(newName.name());
+        storeRepository.save(updatedStore);
+
+        return Response
+                .builder()
+                .timeStamp(LocalDateTime.now())
+                .message("store name updated successfully")
+                .statusCode(HttpStatus.OK.value()).build();
+
+
+    }
+
+    public Response updateStoreDescription(Long id, StoreRegistrationDto newDescription) {
+        String updatedDescription = newDescription.description();
+        //here i want to check if the field is blank
+        if (updatedDescription == null || updatedDescription.isBlank()) {
+            throw new BlankFieldException("blank field please try again");
+        }
+        VendorStore updatedStore = storeRepository.findById(id)
+                .orElseThrow(() -> new StoreDoesNotExist("store does not exist please try again"));
+
+        vendorStore.setName(updatedDescription);
+        storeRepository.save(updatedStore);
+
+        return Response
+                .builder()
+                .timeStamp(LocalDateTime.now())
+                .message("store description updated successfully")
+                .statusCode(HttpStatus.OK.value()).build();
+
+    }
+
+    //this is the general form of assignment but it can cause over posting and mass asignment thats why we dont use the dynamic sort
+    public Response updateStore(Long id, Map<String, Object> updatedStoreInfo) {
+        //check if the store that you want to update or modify  exist
+        VendorStore existingStore = storeRepository.findById(id)
+                .orElseThrow(() -> new StoreDoesNotExist("this store does not exist please try again"));
+
+        if (updatedStoreInfo.values().stream().anyMatch(Objects::isNull)) {
+            throw new BlankFieldException("blank field please try again");
+        }
+        updatedStoreInfo.forEach((key, value) -> {
+            Field field = ReflectionUtils.findField(VendorStore.class, key);
+            if (field != null) {
+
+                //here we are going to change it from private to non private
+                field.setAccessible(true);
+                ReflectionUtils.setField(field, existingStore, value);
+
+            }
+        });
+        //with this place the editing is permanent
+        storeRepository.save(existingStore);
+
+        return Response.builder()
+                .statusCode(HttpStatus.OK.value())
+                .timeStamp(LocalDateTime.now())
+                .message("store have been updated successfully")
+                .build();
+    }
+
+    //this is where i implemented soft delete
+    public Response deleteStore(Long id) {
+
+        VendorStore store = storeRepository.findById(id)
+                .orElseThrow(() -> new StoreDoesNotExist("this store does not exist please try again"));
+
+       store.setDeleted(true);
+       storeRepository.save(store);
+
+        return Response.builder()
+                .message("store have been deleted successfully after 30 days it will be totally gone")
+                .timeStamp(LocalDateTime.now())
+                .statusCode(HttpStatus.OK.value())
+                .build();
+
+
+    }
 }

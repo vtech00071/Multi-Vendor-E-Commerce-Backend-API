@@ -56,4 +56,8 @@ public class VendorStore {
     @UpdateTimestamp
     private LocalDateTime lastModified;
 
+
+    @Column(name = "is_deleted", nullable = false)
+    private boolean deleted = false;
+
 }

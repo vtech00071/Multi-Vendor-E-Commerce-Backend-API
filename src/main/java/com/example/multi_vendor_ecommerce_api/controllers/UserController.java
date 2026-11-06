@@ -1,14 +1,13 @@
 package com.example.multi_vendor_ecommerce_api.controllers;
 
 import com.example.multi_vendor_ecommerce_api.Response.Response;
-import com.example.multi_vendor_ecommerce_api.Response.SuccessResponse;
 import com.example.multi_vendor_ecommerce_api.dtos.AccountCreationDto;
 import com.example.multi_vendor_ecommerce_api.dtos.PasswordUpdateDto;
 import com.example.multi_vendor_ecommerce_api.dtos.UsersResponse;
 import com.example.multi_vendor_ecommerce_api.services.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -41,11 +40,12 @@ public class UserController {
     }
 
     //this is the endpoint to edit the email
+    //the valid will be used to validate the email
     @PatchMapping("/api/users/email/{id}")
-    public ResponseEntity<Response> updateEmail(@PathVariable Long id, @RequestBody AccountCreationDto newEmail) {
+    public ResponseEntity<Response> updateEmail(@PathVariable Long id, @RequestBody @Valid AccountCreationDto newEmail) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(userService.updateEmail(id,newEmail));
+                .body(userService.updateEmail(id, newEmail));
     }
 
 
@@ -53,7 +53,7 @@ public class UserController {
     public ResponseEntity<Response> updatePassword(@PathVariable Long id, @RequestBody PasswordUpdateDto newPassword) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(userService.updatePassword(id,newPassword));
+                .body(userService.updatePassword(id, newPassword));
     }
 
 
@@ -61,26 +61,23 @@ public class UserController {
     public ResponseEntity<Response> updateUsername(@PathVariable Long id, @RequestBody AccountCreationDto newUsername) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(userService.updateUsername(id,newUsername));
+                .body(userService.updateUsername(id, newUsername));
     }
 
     //this is the dynamic merge
     @PatchMapping("/api/users/{id}")
-    public ResponseEntity<Response> updateProfile(@PathVariable Long id, @RequestBody Map<String , Object> newUserUpdate) {
+    public ResponseEntity<Response> updateProfile(@PathVariable Long id, @RequestBody Map<String, Object> newUserUpdate) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(userService.updateProfile(id,newUserUpdate));
+                .body(userService.updateProfile(id, newUserUpdate));
     }
 
 
-    @DeleteMapping("/api/users/{id} ")
-    public ResponseEntity<Response> updateProfile(@PathVariable Long id) {
+    @DeleteMapping("/api/users/delete/{id}")
+    public ResponseEntity<Response> deleteUser(@PathVariable Long id) {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(userService.deleteUser(id));
     }
-
-
-
 
 }

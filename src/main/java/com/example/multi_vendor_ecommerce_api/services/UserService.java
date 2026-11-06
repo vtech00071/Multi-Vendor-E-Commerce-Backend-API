@@ -33,7 +33,7 @@ public class UserService {
 
     public List<UsersResponse> getAllUsers() {
         return userRepository
-                .findAll()
+                .findByDeletedFalse()
                 .stream()
                 .map(userDtoMapper)
                 .toList();
@@ -44,7 +44,7 @@ public class UserService {
     //this is to get the users by id
 
     public UsersResponse getUserById(Long id) {
-        User user = userRepository.findById(id)
+        User user = userRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new UserDoestNotExist("this users does not exist please try another id"));
         return UsersResponse
                 .builder()
@@ -164,11 +164,22 @@ public class UserService {
     }
 
     public Response deleteUser(Long id) {
-        //if the user is present delete the user account if not throw an error
-        if (userRepository.findById(id).isPresent()) {
-            userRepository.deleteById(id);
-        }
-        throw new UserDoestNotExist("this user does not exist please try again");
+        //find the entity
+        User user = userRepository.findById(id)
+                .orElseThrow(()-> new UserDoestNotExist("this user does not exist please try again"));
+
+        //change the deleted state of the entity
+        user.setDeleted(true);
+        //then save the entity back into the database after updating it
+        userRepository.save(user);
+
+        // i will still have to add that implementation to make sure that it deletes after 30 days
+        return SuccessResponse
+                .builder()
+                .timeStamp(LocalDateTime.now())
+                .statusCode(HttpStatus.OK.value())
+                .message("Account deleted successfully. Your account will be permanently deleted after 30 days.")
+                .build();
 
     }
 

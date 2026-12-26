@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification</title>
+</head>
+
+<body style="
+    margin: 0;
+    padding: 0;
+    background-color: #f1f5f9;
+    font-family: Arial, Helvetica, sans-serif;
+">
+
+<!-- Email Preheader -->
+<div style="
+    display: none;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+">
+    Your verification code is waiting. Complete your account registration securely.
+</div>
+
+<table width="100%" cellpadding="0" cellspacing="0" border="0"
+       style="background-color: #f1f5f9; padding: 40px 15px;">
+
+    <tr>
+        <td align="center">
+
+            <!-- Main Container -->
+            <table width="100%" cellpadding="0" cellspacing="0" border="0"
+                   style="
+                       max-width: 520px;
+                       background-color: #ffffff;
+                       border-radius: 14px;
+                       overflow: hidden;
+                   ">
+
+                <!-- Header -->
+                <tr>
+                    <td align="center"
+                        style="
+                            background-color: #111827;
+                            padding: 35px 25px;
+                        ">
+
+                        <table cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td align="center"
+                                    style="
+                                        background-color: #263b5a;
+                                        padding: 12px;
+                                        border-radius: 12px;
+                                    ">
+                                    <span style="font-size: 27px;">
+                                        &#128274;
+                                    </span>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <h1 style="
+                            color: #ffffff;
+                            font-size: 25px;
+                            margin: 15px 0 8px;
+                            letter-spacing: 1px;
+                        ">
+                            Welcome to Vendr 
+                        </h1>
+
+                        <p style="
+                            color: #94a3b8;
+                            font-size: 11px;
+                            letter-spacing: 2px;
+                            margin: 0;
+                        ">
+                            SECURE ACCOUNT VERIFICATION
+                        </p>
+
+                    </td>
+                </tr>
+
+                <!-- Main Content -->
+                <tr>
+                    <td style="padding: 35px 30px;">
+
+                        <h2 style="
+                            color: #172554;
+                            font-size: 23px;
+                            margin: 0 0 18px;
+                        ">
+                            Verify your email address
+                        </h2>
+
+                        <p style="
+                            color: #475569;
+                            font-size: 14px;
+                            line-height: 1.8;
+                            margin: 0 0 15px;
+                        ">
+                            Hello there,
+                        </p>
+
+                        <p style="
+                            color: #64748b;
+                            font-size: 14px;
+                            line-height: 1.8;
+                            margin: 0 0 20px;
+                        ">
+                            Thank you for creating an account with us.
+                            We're excited to have you on board!
+                            To complete your registration and activate
+                            your account, please use the verification
+                            code below.
+                        </p>
+
+                        <!-- OTP Container -->
+                        <table width="100%" cellpadding="0"
+                               cellspacing="0" border="0"
+                               style="
+                                   background-color: #eff6ff;
+                                   border: 1px dashed #93c5fd;
+                                   border-radius: 12px;
+                                   margin: 25px 0;
+                               ">
+
+                            <tr>
+                                <td align="center"
+                                    style="padding: 28px 15px;">
+
+                                    <p style="
+                                        color: #64748b;
+                                        font-size: 11px;
+                                        font-weight: bold;
+                                        letter-spacing: 2px;
+                                        margin: 0 0 15px;
+                                    ">
+                                        YOUR ONE-TIME PASSWORD
+                                    </p>
+
+                                    <h1 style="
+                                        color: #2563eb;
+                                        font-size: 34px;
+                                        letter-spacing: 9px;
+                                        margin: 0;
+                                        font-weight: bold;
+                                    ">
+                                        {{OTP_CODE}}
+                                    </h1>
+
+                                    <p style="
+                                        color: #64748b;
+                                        font-size: 12px;
+                                        margin: 15px 0 0;
+                                    ">
+                                        Enter this code to verify your email.
+                                    </p>
+
+                                </td>
+                            </tr>
+
+                        </table>
+
+                        <!-- Expiration Notice -->
+                        <table width="100%" cellpadding="0"
+                               cellspacing="0" border="0"
+                               style="margin: 20px 0;">
+
+                            <tr>
+                                <td width="25" valign="top">
+                                    <span style="font-size: 17px;">
+                                        &#9201;
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <p style="
+                                        color: #92400e;
+                                        font-size: 13px;
+                                        font-weight: bold;
+                                        margin: 0;
+                                    ">
+                                        This code expires in 10 minutes.
+                                    </p>
+                                </td>
+                            </tr>
+
+                        </table>
+
+                        <!-- Security Notice -->
+                        <table width="100%" cellpadding="0"
+                               cellspacing="0" border="0"
+                               style="
+                                   background-color: #f8fafc;
+                                   border-radius: 8px;
+                                   margin: 25px 0;
+                               ">
+
+                            <tr>
+                                <td style="padding: 16px;">
+
+                                    <p style="
+                                        color: #334155;
+                                        font-size: 13px;
+                                        font-weight: bold;
+                                        margin: 0 0 8px;
+                                    ">
+                                        &#128274; Keep your code private
+                                    </p>
+
+                                    <p style="
+                                        color: #64748b;
+                                        font-size: 12px;
+                                        line-height: 1.7;
+                                        margin: 0;
+                                    ">
+                                        For your security, never share this
+                                        verification code with anyone,
+                                        including people claiming to
+                                        represent our support team.
+                                    </p>
+
+                                </td>
+                            </tr>
+
+                        </table>
+
+                        <p style="
+                            color: #64748b;
+                            font-size: 13px;
+                            line-height: 1.7;
+                            margin: 20px 0 0;
+                        ">
+                            If you didn't create an account with us,
+                            you can safely ignore this email.
+                        </p>
+
+                    </td>
+                </tr>
+
+                <!-- Footer -->
+                <tr>
+                    <td align="center"
+                        style="
+                            background-color: #f8fafc;
+                            padding: 25px 20px;
+                            border-top: 1px solid #e2e8f0;
+                        ">
+
+                        <p style="
+                            color: #475569;
+                            font-size: 13px;
+                            margin: 0 0 10px;
+                        ">
+                            Thank you for choosing Your Company.
+                        </p>
+
+                        <p style="
+                            color: #94a3b8;
+                            font-size: 11px;
+                            line-height: 1.7;
+                            margin: 0;
+                        ">
+                            This is an automated email.
+                            Please do not reply.
+                        </p>
+
+                        <p style="
+                            color: #94a3b8;
+                            font-size: 11px;
+                            margin: 12px 0 0;
+                        ">
+                            &copy; 2026 V-Technologies
+                            All rights reserved.
+                        </p>
+
+                    </td>
+                </tr>
+
+            </table>
+
+        </td>
+    </tr>
+
+</table>
+
+</body>
+</html>

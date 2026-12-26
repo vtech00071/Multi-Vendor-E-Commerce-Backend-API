@@ -1,0 +1,228 @@
+package com.example.vendr.serviceImplement;
+
+
+import com.example.vendr.Response.Response;
+import com.example.vendr.Response.SuccessResponse;
+import com.example.vendr.dtos.request.*;
+import com.example.vendr.dtos.response.UsersResponse;
+import com.example.vendr.entities.UserEntity;
+import com.example.vendr.exceptions.*;
+import com.example.vendr.mappers.UserDtoMapper;
+import com.example.vendr.repositories.OtpVerificationRepository;
+import com.example.vendr.repositories.UserRepository;
+import com.example.vendr.services.OtpService;
+import com.example.vendr.services.UserService;
+import jakarta.mail.MessagingException;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.util.ReflectionUtils;
+
+import java.lang.reflect.Field;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+
+@Data
+@AllArgsConstructor
+
+
+@Service
+public class UserServiceImp implements UserService {
+
+    private final UserRepository userRepository;
+    private final UserDtoMapper userDtoMapper;
+    private final OtpService otpService;
+    private final OtpVerificationRepository otpVerificationRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public List<UsersResponse> getAllUsers() {
+        return userRepository
+                .findAllVerifiedNonDeletedUsers()
+                .stream()
+                .map(userDtoMapper)
+                .toList();
+    }
+
+
+    //this is to get the users by id
+
+    @Override
+    public UsersResponse getUserById(Long id) {
+        UserEntity userEntity = userRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new InvalidCredentialsRuntimeException("this users does not exist please try another id"));
+        return UsersResponse
+                .builder()
+                .username(userEntity.getUsername())
+                .id(userEntity.getId())
+                .email(userEntity.getEmail())
+                .roles(userEntity.getRole())
+                .createdAt(userEntity.getCreateAt())
+                .build();
+    }
+
+
+    @Override
+    public Response updateEmail(Long id, AccountRegistrationDto newEmail) {
+
+        String email = newEmail.email();
+        UserEntity userEntity = userRepository.findById(id)
+                .orElseThrow(() -> new InvalidCredentialsRuntimeException("this users does not exist please try another id"));
+
+        userEntity.setEmail(email);
+        userRepository.save(userEntity);
+
+        return SuccessResponse.builder()
+                .message("email updated successfully")
+                .statusCode(HttpStatus.OK)
+                .timeStamp(LocalDateTime.now())
+                .build();
+    }
+
+    @Override
+    public Response updatePassword(Long id, PasswordUpdateDto newPassword) {
+
+        UserEntity userEntity = userRepository.findById(id)
+                .orElseThrow(() -> new InvalidCredentialsRuntimeException("this user does not exist"));
+
+        String password = newPassword.password();
+        if (password == null || password.isBlank()) {
+            throw new BlankRole("empty fields please try again");
+        }
+        if (password.length() < 6) {
+            throw new InvalidPasswordRuntimeException("invalid password please try again");
+        }
+
+        userEntity.setPassword(password);
+        userRepository.save(userEntity);
+
+        return SuccessResponse.builder()
+                .message("password updated successfully")
+                .statusCode(HttpStatus.OK)
+                .timeStamp(LocalDateTime.now())
+                .build();
+    }
+
+    @Override
+    public Response updateUsername(Long id, AccountRegistrationDto newUsername) {
+
+        //first check if the user exists in the database by the id
+        UserEntity userEntity = userRepository.findById(id)
+                .orElseThrow(() -> new InvalidCredentialsRuntimeException("this user does not exist"));
+
+        // now we will do the proper authentication and the bussiness logic
+        String username = newUsername.username();
+
+        if (username == null || username.isBlank()) {
+            throw new BlankFieldException("blank field please try again");
+        }
+        if (userRepository.findByUsername(username).isPresent()) {
+            //how do they do that feature that helps suggests user
+            throw new UserNameAlreadyExists(username + " already owned by a user try another one");
+        }
+
+        userEntity.setUsername(username);
+        userRepository.save(userEntity);
+
+        return SuccessResponse
+                .builder()
+                .timeStamp(LocalDateTime.now())
+                .statusCode(HttpStatus.OK)
+                .message("username updated successfully")
+                .build();
+    }
+
+    @Override
+    public Response updateProfile(Long id, Map<String, Object> newUserUpdate) {
+
+        UserEntity existingUserEntity = userRepository.findById(id)
+                .orElseThrow(() -> new InvalidCredentialsRuntimeException("user does not exist please try again"));
+        newUserUpdate.forEach((key, value) -> {
+
+            Field field = ReflectionUtils.findField(UserEntity.class, key);
+
+            if (field != null) {
+                field.setAccessible(true);
+
+                ReflectionUtils.setField(field, existingUserEntity, value);
+            }
+
+        });
+        userRepository.save(existingUserEntity);
+
+        return SuccessResponse
+                .builder()
+                .timeStamp(LocalDateTime.now())
+                .statusCode(HttpStatus.OK)
+                .message("username updated successfully")
+                .build();
+    }
+
+    @Override
+    public Response deleteUser(Long id) {
+        //find the entity
+        UserEntity userEntity = userRepository.findById(id)
+                .orElseThrow(() -> new InvalidCredentialsRuntimeException("this user does not exist please try again"));
+
+        //change the deleted state of the entity
+        userEntity.setDeleted(true);
+        //then save the entity back into the database after updating it
+        userRepository.save(userEntity);
+
+        // i will still have to add that implementation to make sure that it deletes after 30 days
+        return SuccessResponse
+                .builder()
+                .timeStamp(LocalDateTime.now())
+                .statusCode(HttpStatus.OK)
+                .message("Account deleted successfully. Your account will be permanently deleted after 30 days.")
+                .build();
+
+    }
+
+    @Override
+    public Response forgotPassword(ForgetPasswordRequestDto forgetPasswordRequestDto) throws MessagingException {
+        UserEntity userEntity = userRepository.findByUsernameOrEmail(forgetPasswordRequestDto.usernameOrEmail());
+        if (userEntity == null) {
+            throw new UsernameNotFoundException("invalid username or email");
+        }
+        otpService.generateAndSendOtp(userEntity.getEmail());
+        return SuccessResponse
+                .builder()
+                .timeStamp(LocalDateTime.now())
+                .statusCode(HttpStatus.OK)
+                .message("a code have been sent to your email verify")
+                .build();
+    }
+
+
+    @Override
+    public Response verifyForgotPassword(ForgetPasswordVerifyDto forgetPasswordVerifyDto) throws MessagingException {
+
+        UserEntity userEntity = userRepository.findByUsernameOrEmail(forgetPasswordVerifyDto.email());
+        if (userEntity == null) {
+            throw new UsernameNotFoundException("invalid username or email");
+        }
+
+        String email = forgetPasswordVerifyDto.email();
+        String otp = forgetPasswordVerifyDto.otp();
+        String newPassword = forgetPasswordVerifyDto.newPassword();
+
+        OtpRequestDto forgetPasswordOtp = new OtpRequestDto(email, otp);
+        if (otpService.verifyOtp(forgetPasswordOtp).getMessage().equals("success")) {
+            PasswordUpdateDto passwordUpdateDto = new PasswordUpdateDto(newPassword);
+            return updatePassword(userEntity.getId(), passwordUpdateDto);
+
+        } else {
+            return otpService.verifyOtp(forgetPasswordOtp);
+        }
+
+
+    }
+
+
+
+}

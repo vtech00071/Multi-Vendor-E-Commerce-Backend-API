@@ -1,81 +1,80 @@
 package com.example.vendr.controllers;
 
-import com.example.vendr.Response.Response;
 import com.example.vendr.dtos.request.AccountRegistrationDto;
-
-import com.example.vendr.dtos.response.UsersResponse;
+import com.example.vendr.dtos.request.UserLocationRequestDto;
+import com.example.vendr.dtos.request.PasswordUpdateDto;
 import com.example.vendr.services.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import com.example.vendr.dtos.request.PasswordUpdateDto;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/api/v1/users")
 public class UserController {
 
     private final UserService userService;
 
-    //what this method will do is that it will return all the users and their roles
-    @GetMapping("/api/users")
-    public ResponseEntity<List<UsersResponse>> getUsers() {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(userService.getAllUsers());
+    @GetMapping
+    public ResponseEntity<?> getUsers() {
+        return ResponseEntity.ok(userService.getAllUsers());
     }
 
-    @GetMapping("/api/users/{id}")
-    public ResponseEntity<UsersResponse> getUserById(@PathVariable Long id) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(userService.getUserById(id));
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getUserById(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.getUserById(id));
     }
 
-    //this is the endpoint to edit the email
-    //the valid will be used to validate the email
-    @PatchMapping("/api/users/email/{id}")
-    public ResponseEntity<Response> updateEmail(@PathVariable Long id, @RequestBody @Valid AccountRegistrationDto newEmail) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(userService.updateEmail(id, newEmail));
+    @PatchMapping("/email/{id}")
+    public ResponseEntity<?> updateEmail(@PathVariable Long id, @RequestBody @Valid AccountRegistrationDto newEmail) {
+        return ResponseEntity.ok(userService.updateEmail(id, newEmail));
     }
 
 
-    @PatchMapping("/api/users/password/{id}")
-    public ResponseEntity<Response> updatePassword(@PathVariable Long id, @RequestBody PasswordUpdateDto newPassword) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(userService.updatePassword(id, newPassword));
+    @PatchMapping("/password/{id}")
+    public ResponseEntity<?> updatePassword(@PathVariable Long id, @RequestBody PasswordUpdateDto newPassword) {
+        return ResponseEntity.ok(userService.updatePassword(id, newPassword));
     }
 
 
-    @PatchMapping("/api/users/username/{id}")
-    public ResponseEntity<Response> updateUsername(@PathVariable Long id, @RequestBody AccountRegistrationDto newUsername) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(userService.updateUsername(id, newUsername));
+    @PatchMapping("/username/{id}")
+    public ResponseEntity<?> updateUsername(@PathVariable Long id, @RequestBody AccountRegistrationDto newUsername) {
+        return ResponseEntity.ok(userService.updateUsername(id, newUsername));
     }
 
-    //this is the dynamic merge
-    @PatchMapping("/api/users/{id}")
-    public ResponseEntity<Response> updateProfile(@PathVariable Long id, @RequestBody Map<String, Object> newUserUpdate) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(userService.updateProfile(id, newUserUpdate));
+    @PatchMapping("/{id}")
+    public ResponseEntity<?> updateProfile(@PathVariable Long id, @RequestBody Map<String, Object> newUserUpdate) {
+        return ResponseEntity.ok(userService.updateProfile(id, newUserUpdate));
     }
 
-    @DeleteMapping("/api/users/delete/{id}")
-    public ResponseEntity<Response> deleteUser(@PathVariable Long id) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(userService.deleteUser(id));
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<?> deleteUser(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.deleteUser(id));
     }
 
+
+    @PostMapping("/location")
+    public ResponseEntity<?> saveUserLocation(@Valid @RequestBody UserLocationRequestDto locationRequestDto, @AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity
+                .ok(userService.saveUserLocation(locationRequestDto, userDetails));
+    }
+
+    @PatchMapping("/updateLocation")
+    public ResponseEntity<?> updateUserLocation(@Valid @RequestBody UserLocationRequestDto locationRequestDto, @AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity
+                .ok(userService.updateUserLocation(locationRequestDto, userDetails));
+    }
+
+
+    @GetMapping("/vendors/nearby")
+    public ResponseEntity<?> getNearbyVendors(@AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok("hello");
+    }
 
 
 }

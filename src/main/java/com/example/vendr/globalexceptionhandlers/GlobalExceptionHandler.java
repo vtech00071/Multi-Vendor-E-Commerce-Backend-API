@@ -216,6 +216,52 @@ public class GlobalExceptionHandler {
 
     }
 
+
+    @ExceptionHandler(OrderAlreadyCancelledRuntimeException.class)
+    public ResponseEntity<Response> orderAlreadyCancelled(
+            OrderAlreadyCancelledRuntimeException exception
+    ) {
+        Response errorResponse = ErrorResponse.builder()
+                .message(exception.getMessage())
+                .statusCode(HttpStatus.CONFLICT)
+                .timeStamp(LocalDateTime.now())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(errorResponse);
+    }
+
+    @ExceptionHandler(UserLocationAlreadyExistsException.class)
+    public ResponseEntity<Response> userLocationAlreadyExists(
+            UserLocationAlreadyExistsException exception
+    ) {
+        Response errorResponse = ErrorResponse.builder()
+                .message(exception.getMessage())
+                .statusCode(HttpStatus.CONFLICT)
+                .timeStamp(LocalDateTime.now())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(errorResponse);
+    }
+
+    @ExceptionHandler(UserLocationNotFoundException.class)
+    public ResponseEntity<Response> userLocationNotFound(
+            UserLocationNotFoundException exception
+    ) {
+        Response errorResponse = ErrorResponse.builder()
+                .message(exception.getMessage())
+                .statusCode(HttpStatus.NOT_FOUND)
+                .timeStamp(LocalDateTime.now())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(errorResponse);
+    }
+
     @ExceptionHandler(MaxAdminLimitExceededException.class)
     public ResponseEntity<Response> expiredSession(MaxAdminLimitExceededException maxAdminLimitExceededException) {
         Response errorResponse = ErrorResponse

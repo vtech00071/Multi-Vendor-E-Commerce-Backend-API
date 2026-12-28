@@ -5,7 +5,10 @@ import com.example.vendr.Response.Response;
 import com.example.vendr.Response.SuccessResponse;
 import com.example.vendr.dtos.request.*;
 import com.example.vendr.dtos.response.UsersResponse;
+import com.example.vendr.dtos.response.VendorResponseDto;
+import com.example.vendr.entities.LocationEntity;
 import com.example.vendr.entities.UserEntity;
+import com.example.vendr.enums.Roles;
 import com.example.vendr.exceptions.*;
 import com.example.vendr.mappers.UserDtoMapper;
 import com.example.vendr.repositories.OtpVerificationRepository;
@@ -16,6 +19,7 @@ import jakarta.mail.MessagingException;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -48,8 +52,69 @@ public class UserServiceImp implements UserService {
                 .toList();
     }
 
+//    public VendorResponseDto getNearbyVendor(UserDetails userDetails)
 
-    //this is to get the users by id
+    @Override
+    public Response saveUserLocation(UserLocationRequestDto locationRequestDto, UserDetails userDetails) {
+        UserEntity userEntity = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new UsernameNotFoundException("this username does not exist please try again"));
+
+        if (userEntity.getLocationEntity() != null) {
+            throw new UserLocationAlreadyExistsException("you already have a location; update it instead");
+        } else {
+            //this will set the success response
+            SuccessResponse successResponse = new SuccessResponse();
+            successResponse.setStatusCode(HttpStatus.OK);
+            successResponse.setTimeStamp(LocalDateTime.now());
+
+
+            //this will save the location entity
+            LocationEntity locationEntity = new LocationEntity();
+            locationEntity.setLatitude(locationRequestDto.latitude());
+            locationEntity.setLongitude(locationRequestDto.longitude());
+            locationEntity.setUserEntity(userEntity);
+
+            userEntity.setLocationEntity(locationEntity);
+
+            userRepository.save(userEntity);
+
+            if (userEntity.getRole().equals(Roles.VENDOR)) {
+                successResponse.setMessage("vendor location saved successfully");
+                return successResponse;
+            } else if (userEntity.getRole().equals(Roles.CUSTOMER)) {
+                successResponse.setMessage("vendor location saved successfully");
+                return successResponse;
+
+            }
+            throw new RuntimeException("this role is not identified");
+
+        }
+
+    }
+
+    @Override
+    public Response updateUserLocation(UserLocationRequestDto locationRequestDto, UserDetails userDetails) {
+        UserEntity userEntity = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new UsernameNotFoundException("this username does not exist please try again"));
+
+        if (userEntity.getLocationEntity() != null) {
+
+            userEntity.getLocationEntity().setLatitude(locationRequestDto.latitude());
+            userEntity.getLocationEntity().setLongitude(locationRequestDto.longitude());
+            userRepository.save(userEntity);
+
+            return SuccessResponse.builder()
+                    .message("location updated successfully")
+                    .statusCode(HttpStatus.OK)
+                    .timeStamp(LocalDateTime.now())
+                    .build();
+
+        }
+        throw new UserLocationNotFoundException("you do not have a saved location to update");
+
+
+    }
+
 
     @Override
     public UsersResponse getUserById(Long id) {
@@ -222,7 +287,6 @@ public class UserServiceImp implements UserService {
 
 
     }
-
 
 
 }

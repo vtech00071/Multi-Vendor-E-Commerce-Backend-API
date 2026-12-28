@@ -53,7 +53,6 @@ public class OrderServiceImp implements OrderService {
                 .build();
 
         OrderEntity orderEntity = new OrderEntity();
-//        orderEntity.setShippingAddress(orderRequestDto.shippingAddress());
         orderEntity.setShippingAddressEntity(shippingAddressEntity);
         orderEntity.setUserEntity(userEntity);
         orderEntity.setOrderStatus(OrderStatus.PENDING);
@@ -126,7 +125,7 @@ public class OrderServiceImp implements OrderService {
             throw new DeliveredOrderRuntimeException("this order have been delivered you cannot cancel it");
         }
         if (userEntity.getOrderEntity().getOrderStatus().equals(OrderStatus.CANCELLED)) {
-            throw new RuntimeException("this order have already been cancelled before");
+            throw new OrderAlreadyCancelledRuntimeException("this order has already been cancelled");
         }
         userEntity.getOrderEntity().setOrderStatus(OrderStatus.CANCELLED);
         userEntity.getOrderEntity().setCancelled(true);

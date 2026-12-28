@@ -9,13 +9,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
 @Component
 @NoArgsConstructor
@@ -64,8 +61,7 @@ public class UserEntity {
     private StoreEntity vendorStoreEntity;
 
 
-
-    @OneToOne(mappedBy = "userEntity", orphanRemoval = true,cascade = CascadeType.REMOVE)
+    @OneToOne(mappedBy = "userEntity", orphanRemoval = true, cascade = CascadeType.REMOVE)
     @JsonManagedReference
     private OrderEntity orderEntity;
 
@@ -80,12 +76,20 @@ public class UserEntity {
 
 
     @JsonBackReference
-    @OneToOne(mappedBy = "userEntity" , orphanRemoval = true)
+    @OneToOne(mappedBy = "userEntity", orphanRemoval = true)
     private CartEntity cartEntity;
-
 
 
     @OneToMany(mappedBy = "userEntity")
     @JsonManagedReference
     private List<CartItemEntity> cartItemEntities;
+
+
+    @JsonManagedReference
+    @OneToOne(mappedBy = "userEntity", cascade = CascadeType.ALL , orphanRemoval = true)
+    private LocationEntity locationEntity;
+
+    @Column(name = "location")
+    private boolean locationEnabled  = false;
+
 }

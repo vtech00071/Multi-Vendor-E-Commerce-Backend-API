@@ -50,8 +50,6 @@ public class OrderEntity {
     @Column(name = "total_amount", precision = 19, scale = 2)
     private BigDecimal totalAmount;
 
-    @Column(name = "shipping_address")
-    private String shippingAddress;
 
     @Column(name = "is_cancelled")
     private boolean isCancelled = false;

@@ -4,12 +4,19 @@ import com.example.vendr.Response.Response;
 import com.example.vendr.dtos.request.*;
 import com.example.vendr.dtos.response.UsersResponse;
 import jakarta.mail.MessagingException;
+import jakarta.validation.Valid;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.List;
 import java.util.Map;
 
 public interface UserService {
     List<UsersResponse> getAllUsers();
+
+    Response saveUserLocation(@Valid  UserLocationRequestDto locationRequestDto, UserDetails userDetails);
+
+    Response updateUserLocation(UserLocationRequestDto locationRequestDto, UserDetails userDetails);
+
     UsersResponse getUserById(Long id);
     //this is a function to update the user
     Response updateEmail(Long id, AccountRegistrationDto newEmail);

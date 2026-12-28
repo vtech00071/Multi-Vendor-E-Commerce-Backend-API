@@ -276,6 +276,35 @@ public class GlobalExceptionHandler {
 
     }
 
+
+    @ExceptionHandler(NoVendorNearByRuntimeException.class)
+    public ResponseEntity<Response> noVendorNearByRuntimeException(NoVendorNearByRuntimeException noVendorNearByRuntimeException) {
+        Response errorResponse = ErrorResponse
+                .builder()
+                .message(noVendorNearByRuntimeException.getMessage())
+                .statusCode(HttpStatus.BAD_REQUEST)
+                .timeStamp(LocalDateTime.now())
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(errorResponse);
+
+    }
+
+    @ExceptionHandler(NoVendorAvailableRuntimeException.class)
+    public ResponseEntity<Response> noVendorAvailableRuntimeException(NoVendorAvailableRuntimeException noVendorAvailableRuntimeException) {
+        Response errorResponse = ErrorResponse
+                .builder()
+                .message(noVendorAvailableRuntimeException.getMessage())
+                .statusCode(HttpStatus.BAD_REQUEST)
+                .timeStamp(LocalDateTime.now())
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(errorResponse);
+
+    }
+
     @ExceptionHandler(CategoriesDoesNotExist.class)
     public ResponseEntity<Response> categoryDoesNotExist(CategoriesDoesNotExist categoriesDoesNotExist) {
         Response errorResponse = ErrorResponse

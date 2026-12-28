@@ -15,6 +15,7 @@ import com.example.vendr.repositories.OtpVerificationRepository;
 import com.example.vendr.repositories.UserRepository;
 import com.example.vendr.services.OtpService;
 import com.example.vendr.services.UserService;
+import com.example.vendr.utility.DistanceCalculator;
 import jakarta.mail.MessagingException;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -27,6 +28,7 @@ import org.springframework.util.ReflectionUtils;
 
 import java.lang.reflect.Field;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -43,6 +45,7 @@ public class UserServiceImp implements UserService {
     private final OtpVerificationRepository otpVerificationRepository;
     private final PasswordEncoder passwordEncoder;
 
+
     @Override
     public List<UsersResponse> getAllUsers() {
         return userRepository
@@ -52,7 +55,44 @@ public class UserServiceImp implements UserService {
                 .toList();
     }
 
-//    public VendorResponseDto getNearbyVendor(UserDetails userDetails)
+    //we can make the distance a request parameter
+
+    public List<VendorResponseDto> getNearbyVendor(UserDetails userDetails, RangeRequestDto rangeRequestDto) {
+
+        double start = rangeRequestDto.startKm();
+        double stop = rangeRequestDto.stopKm();
+
+
+        UserEntity userEntity = userRepository.findByUsernameAndDeletedFalse(userDetails.getUsername(), false)
+                .orElseThrow(() -> new UsernameNotFoundException("this username does not exist"));
+
+        List<UserEntity> vendors = userRepository.findAll();
+
+        List<UserEntity> nearByVendors = new ArrayList<>();
+
+        for (UserEntity vendor : vendors) {
+
+            if (vendor.getRole().equals(Roles.VENDOR)) {
+                double distance = DistanceCalculator.calculateDistance(
+                        userEntity.getLocationEntity().getLatitude(),
+                        userEntity.getLocationEntity().getLongitude(),
+                        vendor.getLocationEntity().getLatitude(),
+                        vendor.getLocationEntity().getLongitude()
+                );
+
+                if (distance >= start && distance <= stop) {
+                    nearByVendors.add(vendor);
+
+                }
+                throw new NoVendorNearByRuntimeException("unfortunately we dont have any vendor nearby");
+            }
+            throw new NoVendorAvailableRuntimeException("unfortunately we dont have any vendor registered yet");
+
+        }
+        return null;
+
+
+    }
 
     @Override
     public Response saveUserLocation(UserLocationRequestDto locationRequestDto, UserDetails userDetails) {
@@ -147,6 +187,7 @@ public class UserServiceImp implements UserService {
                 .timeStamp(LocalDateTime.now())
                 .build();
     }
+
 
     @Override
     public Response updatePassword(Long id, PasswordUpdateDto newPassword) {

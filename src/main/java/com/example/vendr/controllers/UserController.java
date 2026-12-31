@@ -1,6 +1,7 @@
 package com.example.vendr.controllers;
 
 import com.example.vendr.dtos.request.AccountRegistrationDto;
+import com.example.vendr.dtos.request.RangeRequestDto;
 import com.example.vendr.dtos.request.UserLocationRequestDto;
 import com.example.vendr.dtos.request.PasswordUpdateDto;
 import com.example.vendr.services.UserService;
@@ -20,10 +21,12 @@ public class UserController {
 
     private final UserService userService;
 
-    @GetMapping
-    public ResponseEntity<?> getUsers() {
-        return ResponseEntity.ok(userService.getAllUsers());
-    }
+
+    //user controller should not be able to get all users
+//    @GetMapping
+//    public ResponseEntity<?> getUsers() {
+//        return ResponseEntity.ok(userService.getAllUsers());
+//    }
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getUserById(@PathVariable Long id) {
@@ -71,9 +74,9 @@ public class UserController {
     }
 
 
-    @GetMapping("/vendors/nearby")
-    public ResponseEntity<?> getNearbyVendors(@AuthenticationPrincipal UserDetails userDetails) {
-        return ResponseEntity.ok("hello");
+        @PostMapping("/nearby")
+    public ResponseEntity<?> getNearbyVendors(@AuthenticationPrincipal UserDetails userDetails,@RequestBody RangeRequestDto rangeRequestDto) {
+        return ResponseEntity.ok(userService.getNearbyVendor(userDetails,rangeRequestDto));
     }
 
 

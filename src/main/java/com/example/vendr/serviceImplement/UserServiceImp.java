@@ -10,7 +10,10 @@ import com.example.vendr.entities.LocationEntity;
 import com.example.vendr.entities.UserEntity;
 import com.example.vendr.enums.Roles;
 import com.example.vendr.exceptions.*;
+import com.example.vendr.mappers.ProductDtoMapper;
 import com.example.vendr.mappers.UserDtoMapper;
+import com.example.vendr.mappers.VendorResponseDtoMapper;
+import com.example.vendr.repositories.LocationRepository;
 import com.example.vendr.repositories.OtpVerificationRepository;
 import com.example.vendr.repositories.UserRepository;
 import com.example.vendr.services.OtpService;
@@ -29,8 +32,12 @@ import org.springframework.util.ReflectionUtils;
 import java.lang.reflect.Field;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
+import static com.example.vendr.enums.Roles.VENDOR;
 
 @Data
 @AllArgsConstructor
@@ -44,55 +51,68 @@ public class UserServiceImp implements UserService {
     private final OtpService otpService;
     private final OtpVerificationRepository otpVerificationRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ProductDtoMapper productDtoMapper;
+    private final LocationRepository locationRepository;
+    private final VendorResponseDtoMapper vendorResponseDtoMapper;
+
+    private static final double EARTH_RADIUS = 6371;
+
+
+//
+//    @Override
+//    public List<UsersResponse> getAllUsers() {
+//        return userRepository
+//                .findAllVerifiedNonDeletedUsers()
+//                .stream()
+//                .map(userDtoMapper)
+//                .toList();
+//    }
 
 
     @Override
-    public List<UsersResponse> getAllUsers() {
-        return userRepository
-                .findAllVerifiedNonDeletedUsers()
-                .stream()
-                .map(userDtoMapper)
-                .toList();
-    }
-
-    //we can make the distance a request parameter
-
     public List<VendorResponseDto> getNearbyVendor(UserDetails userDetails, RangeRequestDto rangeRequestDto) {
 
         double start = rangeRequestDto.startKm();
         double stop = rangeRequestDto.stopKm();
 
 
-        UserEntity userEntity = userRepository.findByUsernameAndDeletedFalse(userDetails.getUsername(), false)
+        UserEntity userEntity = userRepository.findByUsername(userDetails.getUsername())
                 .orElseThrow(() -> new UsernameNotFoundException("this username does not exist"));
 
-        List<UserEntity> vendors = userRepository.findAll();
 
-        List<UserEntity> nearByVendors = new ArrayList<>();
+        List<UserEntity> vendors = userRepository.findAll()
+                .stream()
+                .filter(vendor -> vendor.getRole().equals(VENDOR))
+                .toList();
+
+        List<UserEntity> nearbyVendors = new ArrayList<>();
 
         for (UserEntity vendor : vendors) {
 
-            if (vendor.getRole().equals(Roles.VENDOR)) {
-                double distance = DistanceCalculator.calculateDistance(
-                        userEntity.getLocationEntity().getLatitude(),
-                        userEntity.getLocationEntity().getLongitude(),
-                        vendor.getLocationEntity().getLatitude(),
-                        vendor.getLocationEntity().getLongitude()
-                );
+            double distance = DistanceCalculator.calculateDistance(
+                    vendor.getLatitude(),
+                    vendor.getLongitude(),
+                    userEntity.getLatitude(),
+                    userEntity.getLongitude()
+            );
 
-                if (distance >= start && distance <= stop) {
-                    nearByVendors.add(vendor);
-
-                }
-                throw new NoVendorNearByRuntimeException("unfortunately we dont have any vendor nearby");
+            if (distance >= start && distance <= stop) {
+                nearbyVendors.add(vendor);
             }
-            throw new NoVendorAvailableRuntimeException("unfortunately we dont have any vendor registered yet");
-
         }
-        return null;
 
+        if (nearbyVendors.isEmpty()) {
+            throw new NoVendorNearByRuntimeException(
+                    "Unfortunately, we don't have any vendors nearby"
+            );
+        }
+
+        return nearbyVendors.stream()
+                .map(vendorResponseDtoMapper)
+                .toList();
 
     }
+
 
     @Override
     public Response saveUserLocation(UserLocationRequestDto locationRequestDto, UserDetails userDetails) {
@@ -102,18 +122,18 @@ public class UserServiceImp implements UserService {
         if (userEntity.getLocationEntity() != null) {
             throw new UserLocationAlreadyExistsException("you already have a location; update it instead");
         } else {
-            //this will set the success response
+//            this will set the success response
             SuccessResponse successResponse = new SuccessResponse();
             successResponse.setStatusCode(HttpStatus.OK);
             successResponse.setTimeStamp(LocalDateTime.now());
 
 
-            //this will save the location entity
+//            this will save the location entity
             LocationEntity locationEntity = new LocationEntity();
             locationEntity.setLatitude(locationRequestDto.latitude());
             locationEntity.setLongitude(locationRequestDto.longitude());
             locationEntity.setUserEntity(userEntity);
-
+            locationRepository.save(locationEntity);
             userEntity.setLocationEntity(locationEntity);
 
             userRepository.save(userEntity);
@@ -122,7 +142,7 @@ public class UserServiceImp implements UserService {
                 successResponse.setMessage("vendor location saved successfully");
                 return successResponse;
             } else if (userEntity.getRole().equals(Roles.CUSTOMER)) {
-                successResponse.setMessage("vendor location saved successfully");
+                successResponse.setMessage("customer location saved successfully");
                 return successResponse;
 
             }
@@ -137,22 +157,25 @@ public class UserServiceImp implements UserService {
         UserEntity userEntity = userRepository.findByUsername(userDetails.getUsername())
                 .orElseThrow(() -> new UsernameNotFoundException("this username does not exist please try again"));
 
-        if (userEntity.getLocationEntity() != null) {
+        userEntity.setLatitude(locationRequestDto.latitude());
+        userEntity.setLongitude(locationRequestDto.longitude());
 
-            userEntity.getLocationEntity().setLatitude(locationRequestDto.latitude());
-            userEntity.getLocationEntity().setLongitude(locationRequestDto.longitude());
-            userRepository.save(userEntity);
+        SuccessResponse successResponse = new SuccessResponse();
+        successResponse.setStatusCode(HttpStatus.OK);
+        successResponse.setTimeStamp(LocalDateTime.now());
 
-            return SuccessResponse.builder()
-                    .message("location updated successfully")
-                    .statusCode(HttpStatus.OK)
-                    .timeStamp(LocalDateTime.now())
-                    .build();
+
+        userRepository.save(userEntity);
+
+        if (userEntity.getRole().equals(VENDOR)) {
+            successResponse.setMessage("vendor location saved successfully");
+            return successResponse;
+        } else if (userEntity.getRole().equals(Roles.CUSTOMER)) {
+            successResponse.setMessage("customer location saved successfully");
+            return successResponse;
 
         }
-        throw new UserLocationNotFoundException("you do not have a saved location to update");
-
-
+        throw new RuntimeException("this role is not identified");
     }
 
 

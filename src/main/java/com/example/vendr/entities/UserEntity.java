@@ -20,14 +20,19 @@ import java.util.List;
 @Data
 @Entity
 public class UserEntity {
+
     @Id
-    @GeneratedValue(
-            strategy = GenerationType.IDENTITY
-    )
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false, unique = true, length = 500)
     private String username;
+
+    @Column(nullable = false, unique = true, length = 500)
+    private String firstname;
+
+    @Column(nullable = false, unique = true, length = 500)
+    private String lastname;
 
     @Column(nullable = false, unique = true, length = 500)
     private String email;
@@ -36,11 +41,10 @@ public class UserEntity {
     private String password;
 
     @Column(updatable = false, nullable = false)
-    //this is the role column
     @Enumerated(EnumType.STRING)
     private Roles role;
 
-    //this is for the time the account was created
+
     @Column(updatable = false, nullable = false)
     @CreationTimestamp
     private LocalDateTime createAt;
@@ -49,12 +53,11 @@ public class UserEntity {
     @UpdateTimestamp
     private LocalDateTime lastModified;
 
-    // i added this because of soft delete
     @Column(name = "is_deleted", nullable = false)
-    private boolean deleted = false;
+    private Boolean deleted = false;
 
     @Column(nullable = false)
-    private boolean isVerified;
+    private Boolean isVerified;
 
     @JsonBackReference
     @OneToOne(mappedBy = "userEntity")
@@ -86,10 +89,17 @@ public class UserEntity {
 
 
     @JsonManagedReference
-    @OneToOne(mappedBy = "userEntity", cascade = CascadeType.ALL , orphanRemoval = true)
+    @OneToOne(mappedBy = "userEntity")
     private LocationEntity locationEntity;
 
     @Column(name = "location")
-    private boolean locationEnabled  = false;
+    private Boolean locationEnabled  = false;
+
+
+    @Column(updatable = true, nullable = false)
+    private Double longitude;
+
+    @Column(updatable = true, nullable = false)
+    private Double latitude;
 
 }

@@ -59,7 +59,7 @@ public class CartServiceImpl implements CartService {
         ProductEntity product = productRepository.findById(itemCreationDto.product_id())
                 .orElseThrow(() -> new ProductDoesNotExistRuntimeException("Product does not exist."));
 
-        if (product.isDisabled()) {
+        if (product.getDisabled()) {
             throw new DisabledProductRuntimeException("This product is currently not available. Please try another product.");
         }
 

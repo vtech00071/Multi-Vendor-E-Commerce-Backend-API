@@ -19,11 +19,11 @@ public class LocationEntity {
     private Long id;
 
     @Column(updatable = true, nullable = false)
-    private double longitude;
+    private Double longitude;
 
 
     @Column(updatable = true, nullable = false)
-    private double latitude;
+    private Double latitude;
 
     @OneToOne
     @JoinColumn( name = "user_id")

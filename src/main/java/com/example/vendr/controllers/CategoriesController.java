@@ -12,24 +12,24 @@ import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/api/category/v1")
+@RequestMapping("/api/v1/categories")
 public class CategoriesController {
 
     private final CategoryService categoryService;
 
-    @PostMapping("/create")
+    @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> createCategories(@Valid @RequestBody CategoryCreationDto categoryCreationDto) {
         return ResponseEntity.ok(categoryService.createCategory(categoryCreationDto));
     }
 
-    @PatchMapping("/edit-categories/name/{id}")
+    @PatchMapping("/{id}/name")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateName(@Valid @RequestBody CategoryCreationDto categoryCreationDto, @PathVariable Long id) {
         return ResponseEntity.ok(categoryService.updateName(categoryCreationDto, id));
     }
 
-    @PatchMapping("/edit-categories/description/{id}")
+    @PatchMapping("/{id}/description")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateDescription(@Valid @RequestBody CategoryCreationDto categoryCreationDto, @PathVariable Long id) {
         return ResponseEntity.ok(categoryService.updateDescription(categoryCreationDto, id));

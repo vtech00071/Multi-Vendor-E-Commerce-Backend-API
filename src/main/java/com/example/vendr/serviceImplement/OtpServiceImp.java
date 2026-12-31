@@ -84,10 +84,10 @@ public class OtpServiceImp implements OtpService {
             throw new InvalidEmailRuntimeExceptions("invalid email please try again");
         }
 
-        if (otpEntity.isVerified()) {
+        if (otpEntity.getVerified()) {
             throw new UsedOtpRuntimeException("this token has been used");
         }
-        if (userEntity.isVerified()) {
+        if (userEntity.getIsVerified()) {
             throw new UsedOtpRuntimeException("this account have been verified");
         }
         if (LocalDateTime.now().isAfter(otpEntity.getExpiryTime())) {
@@ -97,7 +97,7 @@ public class OtpServiceImp implements OtpService {
             throw new RuntimeException("Invalid otp please try again later");
         }
         otpEntity.setVerified(true);
-        userEntity.setVerified(true);
+        userEntity.setIsVerified(true);
         otpVerificationRepository.save(otpEntity);
         userRepository.save(userEntity);
 

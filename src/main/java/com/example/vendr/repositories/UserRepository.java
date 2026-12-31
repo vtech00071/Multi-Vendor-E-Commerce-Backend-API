@@ -10,7 +10,9 @@ import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<UserEntity, Long> {
- Optional <  UserEntity >findByUsernameAndDeletedFalse(String username, boolean deleted);
+
+    @Query("select u from UserEntity u where  u.username = :username and  u.deleted = false ")
+    Optional<UserEntity> findByUsernameAndDeletedFalse(String username, boolean deleted);
 
 
     @Query("select u from UserEntity u where u.deleted = false ")
@@ -20,6 +22,7 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
     List<UserEntity> findAllVerifiedNonDeletedUsers();
 
     Optional<UserEntity> findByIdAndDeletedFalse(Long id);
+
     Optional<UserEntity> findByUsername(String username);
 
     UserEntity findByEmail(String email);

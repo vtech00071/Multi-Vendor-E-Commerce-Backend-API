@@ -24,7 +24,7 @@ public class ProductReviewEntity {
     private Long id;
 
     @Column(nullable = false)
-    private int rating;
+    private Integer rating;
 
     @Column(nullable = false, unique = false, length = 500)
     private String comment;
@@ -37,7 +37,7 @@ public class ProductReviewEntity {
 
     @ManyToOne
     @JsonBackReference
-    @JoinColumn( referencedColumnName = "id")
+    @JoinColumn(name = "product_entity_id")
     private  ProductEntity productEntity;
 
 

@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 
 //this service will take care of anything that has to do with security and user authentication
 public interface UserAuthService {
-    ResponseEntity<Response> registerUser(@Valid AccountRegistrationDto accountRegistrationDto) throws MessagingException;
+    Response registerUser(@Valid AccountRegistrationDto accountRegistrationDto) throws MessagingException;
 
     String authenticateUser(@Valid LoginRequestDto user);
 

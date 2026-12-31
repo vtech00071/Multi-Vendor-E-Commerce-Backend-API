@@ -18,7 +18,7 @@ public class AccountCreationDtoMapper implements Function<AccountRegistrationDto
         UserEntity userEntityModel = new UserEntity();
         userEntityModel.setUsername(accountRegistrationDto.username());
         userEntityModel.setEmail(accountRegistrationDto.email());
-        userEntityModel.setVerified(false);
+        userEntityModel.setIsVerified(false);
         userEntityModel.setRole(Roles.valueOf(String.valueOf(accountRegistrationDto.role())));
 
         return userEntityModel;

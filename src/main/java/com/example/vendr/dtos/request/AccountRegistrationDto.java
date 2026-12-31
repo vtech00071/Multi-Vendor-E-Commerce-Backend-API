@@ -6,7 +6,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 public record AccountRegistrationDto(
-        @NotBlank(message = "username cannot be null")String username,
+        @NotBlank(message = "firstname cannot be null")String firstname,
+        @NotBlank(message = "lastname cannot be null")String lastname,
+        @NotBlank(message = "firstname cannot be null")String username,
         @NotBlank(message = "email cannot be null")
         @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$" , message = "invalid email please try again")
         String email,

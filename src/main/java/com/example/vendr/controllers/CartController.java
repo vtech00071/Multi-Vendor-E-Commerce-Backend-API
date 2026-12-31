@@ -21,7 +21,7 @@ public class CartController {
 
     private final CartService cartService;
 
-    @PostMapping("/addCartItem")
+    @PostMapping("/items")
     @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<?> addCart(@Valid @RequestBody CartItemCreationDto itemCreationDto, @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity

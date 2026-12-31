@@ -17,7 +17,7 @@ public class StoreAuthController {
 
     private final StoreServiceImp storeServiceImp;
 
-    @PostMapping("/api/stores/register")
+    @PostMapping("/api/v1/stores")
     @PreAuthorize("hasRole('VENDOR')")
     public ResponseEntity<Response> registerStore(@Valid @RequestBody StoreRegistrationDto storeRegistrationDto) {
         return ResponseEntity

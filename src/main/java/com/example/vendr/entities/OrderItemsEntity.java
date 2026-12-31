@@ -41,7 +41,7 @@ public class OrderItemsEntity {
 
 
     @Column(name = "quantity")
-    private int quantity;
+    private Integer quantity;
 
     @Column(name = "unit_price" , precision = 19, scale = 2)
     private BigDecimal unitPrice;

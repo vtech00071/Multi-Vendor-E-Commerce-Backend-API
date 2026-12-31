@@ -36,7 +36,7 @@ public class ProductEntity {
     private BigDecimal price;
 
     @Column(nullable = false, length = 500)
-    private int stockQuantity;
+    private Integer stockQuantity;
 
     @Column(updatable = false, nullable = false)
     @CreationTimestamp
@@ -47,29 +47,30 @@ public class ProductEntity {
     private LocalDateTime lastModified;
 
     @Column(nullable = false)
-    private boolean disabled = false;
+    private Boolean disabled = false;
 
-    @JsonManagedReference
+    @JsonBackReference
     @ManyToOne
-    @JoinColumn(name = "category_id", referencedColumnName = "id")
+    @JoinColumn(name = "category_id")
     private CategoryEntity category;
 
-    @JsonManagedReference
+    @JsonBackReference
     @ManyToOne
-    @JoinColumn(name = "vendor_id", referencedColumnName = "id")
+    @JoinColumn(name = "vendor_id")
     private StoreEntity vendorStoreEntity;
 
 
     @OneToMany(mappedBy = "productEntity")
-    @JsonBackReference
+    @JsonManagedReference
     private List<ProductReviewEntity> productReviewEntities;
 
-    @JsonManagedReference
+
+    @JsonBackReference
     @ManyToOne
-    @JoinColumn(name = "user_entity_id", referencedColumnName = "id")
+    @JoinColumn(name = "user_entity_id")
     private UserEntity userEntity;
 
-    @JsonManagedReference
+    @JsonBackReference
     @ManyToOne
     @JoinColumn(name = "cart_id")
     private CartEntity cartEntity;

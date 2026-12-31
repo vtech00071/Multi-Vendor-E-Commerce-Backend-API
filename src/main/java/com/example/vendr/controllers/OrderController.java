@@ -18,7 +18,7 @@ public class OrderController {
     private final OrderServiceImp orderServiceImp;
 
 
-    @PostMapping("/createOrder")
+    @PostMapping
     @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<?> createOrder(@Valid @RequestBody ShippingAddressDtoForOrder shippingAddressDtoForOrder, @AuthenticationPrincipal UserDetails userDetails) {
        return  ResponseEntity.ok(orderServiceImp.checkout(shippingAddressDtoForOrder, userDetails));
@@ -26,7 +26,7 @@ public class OrderController {
     }
 
 
-    @PostMapping("/cancel")
+    @PostMapping("/current/cancellation")
     @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<?> cancelOrder( @AuthenticationPrincipal UserDetails userDetails) {
         return  ResponseEntity.ok(orderServiceImp.cancelOrder(userDetails));

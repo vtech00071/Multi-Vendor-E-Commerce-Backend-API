@@ -3,6 +3,7 @@ package com.example.vendr.services;
 import com.example.vendr.Response.Response;
 import com.example.vendr.dtos.request.*;
 import com.example.vendr.dtos.response.UsersResponse;
+import com.example.vendr.dtos.response.VendorResponseDto;
 import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -11,7 +12,10 @@ import java.util.List;
 import java.util.Map;
 
 public interface UserService {
-    List<UsersResponse> getAllUsers();
+//    List<UsersResponse> getAllUsers();
+
+    //we can make the distance a request parameter
+    List<VendorResponseDto> getNearbyVendor(UserDetails userDetails, RangeRequestDto rangeRequestDto);
 
     Response saveUserLocation(@Valid  UserLocationRequestDto locationRequestDto, UserDetails userDetails);
 

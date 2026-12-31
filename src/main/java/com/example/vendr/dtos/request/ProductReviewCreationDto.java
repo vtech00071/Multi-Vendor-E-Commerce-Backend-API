@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-public record ProductReviewRequestDto(
+public record ProductReviewCreationDto(
 
         @Size(max = 500, message = "Your description must not exceed 500 words.")
         @NotBlank(message = "description cannot be null") String comment,

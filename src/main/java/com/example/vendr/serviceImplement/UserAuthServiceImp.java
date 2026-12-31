@@ -31,17 +31,14 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.example.vendr.enums.Roles.ADMIN;
+import static com.example.vendr.enums.Roles.CUSTOMER;
+
 @AllArgsConstructor
 @Validated
 @Data
 @Service
 public class UserAuthServiceImp implements UserAuthService {
-    static Response successResponse = SuccessResponse
-            .builder()
-            .message("success")
-            .statusCode(HttpStatus.OK)
-            .timeStamp(LocalDateTime.now())
-            .build();
 
 
     private final UserRepository userRepository;
@@ -55,10 +52,10 @@ public class UserAuthServiceImp implements UserAuthService {
 
 
     @Override
-    public ResponseEntity<Response> registerUser(AccountRegistrationDto accountRegistrationDto) throws MessagingException {
+    public Response registerUser(AccountRegistrationDto accountRegistrationDto) throws MessagingException {
 
         List<Roles> roles = new ArrayList<>();
-        roles.add(Roles.ADMIN);
+        roles.add(ADMIN);
         roles.add(Roles.VENDOR);
         roles.add(Roles.CUSTOMER);
 
@@ -69,10 +66,10 @@ public class UserAuthServiceImp implements UserAuthService {
         if (accountRegistrationDto.password().length() < 6) {
             throw new InvalidPasswordRuntimeException("invalid password please try again");
         }
-        if (accountRegistrationDto.role().equals(roles.getFirst())) {
-            verifyAdmin(accountRegistrationDto);
+        if (accountRegistrationDto.role().equals(ADMIN)) {
+            return verifyAdmin(accountRegistrationDto);
         }
-        if (roles.get(2).equals(accountRegistrationDto.role())) {
+        if (accountRegistrationDto.role().equals(CUSTOMER)) {
             return createCustomerAccount(accountRegistrationDto);
 
         }
@@ -81,13 +78,18 @@ public class UserAuthServiceImp implements UserAuthService {
         otpService.generateAndSendOtp(userEntity.getEmail());
         userRepository.save(userEntity);
 
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(successResponse);
+        return SuccessResponse
+                .builder()
+                .message("vendor account created successfully")
+                .statusCode(HttpStatus.OK)
+                .timeStamp(LocalDateTime.now())
+                .build();
+
 
     }
 
-    public ResponseEntity<Response> createCustomerAccount(AccountRegistrationDto accountRegistrationDto) throws MessagingException {
+
+    public Response createCustomerAccount(AccountRegistrationDto accountRegistrationDto) throws MessagingException {
 
         UserEntity userEntity = accountCreationDtoMapper.apply(accountRegistrationDto);
         userEntity.setPassword(passwordEncoder.encode(accountRegistrationDto.password()));
@@ -100,23 +102,37 @@ public class UserAuthServiceImp implements UserAuthService {
 
         cartRepository.save(cartEntity);
 
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(successResponse);
+        return SuccessResponse
+                .builder()
+                .message("customer account created successfully")
+                .statusCode(HttpStatus.OK)
+                .timeStamp(LocalDateTime.now())
+                .build();
 
     }
 
 
-    public void verifyAdmin(AccountRegistrationDto accountRegistrationDto) throws MessagingException {
+    public Response verifyAdmin(AccountRegistrationDto accountRegistrationDto) throws MessagingException {
         List<UserEntity> userEntities = userRepository
                 .findAll()
                 .stream()
-                .filter(f ->
-                        f.getRole().equals(Roles.ADMIN)).toList();
+                .filter(f -> f.getRole().equals(ADMIN))
+                .toList();
 
         if (userEntities.size() > 1) {
-            throw new MaxAdminLimitExceededException("Maximum number of admins (3) has been reached");
+            throw new MaxAdminLimitExceededException("Maximum number of admins (1) has been reached");
         }
+        UserEntity userEntity = accountCreationDtoMapper.apply(accountRegistrationDto);
+        userEntity.setPassword(passwordEncoder.encode(accountRegistrationDto.password()));
+        userRepository.save(userEntity);
+
+        return SuccessResponse
+                .builder()
+                .message("ADMIN account created successfully")
+                .statusCode(HttpStatus.OK)
+                .timeStamp(LocalDateTime.now())
+                .build();
+
     }
 
 
@@ -146,9 +162,10 @@ public class UserAuthServiceImp implements UserAuthService {
         if (!passwordEncoder.matches(password, userEntityModel.getPassword())) {
             throw new InvalidCredentialsRuntimeException("invalid username or password");
         }
-        if (!userEntityModel.isVerified()) {
-            throw new UserNotVerifiedRuntimeException("User account is not verified. Please complete email verification before logging in.");
-        }
+
+//        if (!userEntityModel.isVerified()) {
+//            throw new UserNotVerifiedRuntimeException("User account is not verified. Please complete email verification before logging in.");
+//        }
         return jwtService.generateToken(username);
 
     }

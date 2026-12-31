@@ -7,46 +7,42 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/api/products")
+@RequestMapping("/api/v1/products")
 public class ProductController {
 
     private final ProductService productService;
 
-    @PostMapping("/createProduct")
-    //i will make sure that is only vendor that can create a product but for now let anyone create it for testing sake
-//    @PreAuthorize("hasRole('VENDOR')")
-    public ResponseEntity<?> createProduct(@Valid @RequestBody ProductCreationDto productCreationDto) {
+    @PostMapping
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<?> createProduct(@Valid @RequestBody ProductCreationDto productCreationDto, @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.status(HttpStatus.OK)
-                .body(productService.createProduct(productCreationDto));
+                .body(productService.createProduct(productCreationDto,userDetails));
     }
 
-    @GetMapping("/getProductByCategory")
+    @GetMapping("/category")
     public ResponseEntity<?> getProductByCategory(@RequestParam String category) {
         return ResponseEntity.ok(productService.getPhonesCategory(category));
     }
 
-    @GetMapping("/getProductsByPrice")
-    public ResponseEntity<?> getProductsByPrice(@RequestParam double  minPrice , double maxPrice) {
+    @GetMapping("/price-range")
+    public ResponseEntity<?> getProductsByPrice(@RequestParam double minPrice, @RequestParam double maxPrice) {
         return ResponseEntity.ok(productService.getProductsByPrice(minPrice,maxPrice));
     }
 
-    @GetMapping("/getProductsByStore")
-    public ResponseEntity<?> getProductsByStore(@RequestParam Long storeId) {
-        return ResponseEntity.ok(productService.getProductsByStore(storeId));
-    }
-
-    @GetMapping("/sortProduct")
+    @GetMapping("/sort")
     //this direction can either be ascending or descending
-    public ResponseEntity<?> sortProduct(@RequestParam String  sortBy,String direction ) {
+    public ResponseEntity<?> sortProduct(@RequestParam String sortBy, @RequestParam String direction) {
         return ResponseEntity.ok(productService.sortProduct(sortBy,direction));
     }
 
 
-    @GetMapping("/getAllProducts")
+    @GetMapping
     public ResponseEntity<?> getAllProducts() {
         return ResponseEntity.ok(productService.getAllProducts());
     }

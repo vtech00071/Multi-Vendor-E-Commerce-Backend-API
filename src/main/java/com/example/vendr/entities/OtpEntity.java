@@ -29,7 +29,7 @@ public class OtpEntity {
     private LocalDateTime expiryTime;
 
     @Column(nullable = false)
-    private boolean verified;
+    private Boolean verified;
 
     @Column(nullable = false)
     private String email;

@@ -52,7 +52,7 @@ public class OrderEntity {
 
 
     @Column(name = "is_cancelled")
-    private boolean isCancelled = false;
+    private Boolean isCancelled = false;
 
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)

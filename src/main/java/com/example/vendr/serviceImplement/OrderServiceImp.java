@@ -72,7 +72,7 @@ public class OrderServiceImp implements OrderService {
             if (cartItemEntity.getQuantity() > cartItemEntity.getProductEntity().getStockQuantity()) {
                 throw new InsufficientStockException("Insufficient stock. Available quantity");
             }
-            if (cartItemEntity.getProductEntity().isDisabled()) {
+            if (cartItemEntity.getProductEntity().getDisabled()) {
                 throw new DisabledProductRuntimeException("sorry user this product is not available for now");
             }
 
@@ -128,7 +128,7 @@ public class OrderServiceImp implements OrderService {
             throw new OrderAlreadyCancelledRuntimeException("this order has already been cancelled");
         }
         userEntity.getOrderEntity().setOrderStatus(OrderStatus.CANCELLED);
-        userEntity.getOrderEntity().setCancelled(true);
+        userEntity.getOrderEntity().setIsCancelled(true);
 
         return Response.builder()
                 .message("order cancelled successfully")

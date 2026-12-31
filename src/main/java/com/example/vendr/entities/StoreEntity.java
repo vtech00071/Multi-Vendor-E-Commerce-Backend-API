@@ -50,7 +50,7 @@ public class StoreEntity {
 
 
     @Column(name = "is_deleted", nullable = false)
-    private boolean deleted = false;
+    private Boolean deleted = false;
 
     //this is where we have all the jpa relationships
 
@@ -61,8 +61,7 @@ public class StoreEntity {
 
 
     @JsonManagedReference
-    @OneToMany
-    @JoinColumn(name = "product_id")
+    @OneToMany(mappedBy = "vendorStoreEntity")
     private List<ProductEntity> product;
 
 }

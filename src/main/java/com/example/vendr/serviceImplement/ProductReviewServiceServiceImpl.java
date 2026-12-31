@@ -1,7 +1,7 @@
 package com.example.vendr.serviceImplement;
 
 import com.example.vendr.Response.Response;
-import com.example.vendr.dtos.request.ProductReviewRequestDto;
+import com.example.vendr.dtos.request.ProductReviewCreationDto;
 import com.example.vendr.dtos.response.ProductReviewResponseDto;
 import com.example.vendr.entities.OrderItemsEntity;
 import com.example.vendr.entities.ProductEntity;
@@ -37,14 +37,14 @@ public class ProductReviewServiceServiceImpl implements ProductReviewService {
     private final OrderItemRepository orderItemRepository;
 
     @Override
-    public Response createReview(ProductReviewRequestDto productReviewRequestDto, UserDetails userDetails) {
+    public Response createReview(ProductReviewCreationDto productReviewCreationDto, UserDetails userDetails) {
 
         //i should be able to use pattern to check this
-        if (productReviewRequestDto.rating() < 1 || productReviewRequestDto.rating() > 5) {
+        if (productReviewCreationDto.rating() < 1 || productReviewCreationDto.rating() > 5) {
             throw new InvalidRatingRuntimeException("rating cannot be less then 1 or greater than 5");
 
         }
-        ProductEntity productEntity = productRepository.findById(productReviewRequestDto.product_id())
+        ProductEntity productEntity = productRepository.findById(productReviewCreationDto.product_id())
                 .orElseThrow(() -> new ProductDoesNotExistRuntimeException("this product does not exist please try again"));
 
 
@@ -58,8 +58,8 @@ public class ProductReviewServiceServiceImpl implements ProductReviewService {
 
         ProductReviewEntity productReviewEntity = ProductReviewEntity
                 .builder()
-                .comment(productReviewRequestDto.comment())
-                .rating(productReviewRequestDto.rating())
+                .comment(productReviewCreationDto.comment())
+                .rating(productReviewCreationDto.rating())
                 .productEntity(productEntity)
                 .userEntity(userEntity)
                 .build();

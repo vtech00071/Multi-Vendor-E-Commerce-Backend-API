@@ -17,7 +17,7 @@ public class CartItemEntity {
     private Long id;
 
     @Column(nullable = false)
-    private int quantity;
+    private Integer quantity;
 
     @JsonBackReference
     @ManyToOne

@@ -15,7 +15,6 @@ public class Vendr {
 		SecretKey secretKey = Jwts.SIG.HS256.key().build();
 		//ENCODE THE SECURITY KEY
 		String key = Base64.getEncoder().encodeToString(secretKey.getEncoded());
-		System.out.println(key);
 		SpringApplication.run(Vendr.class, args);
 
 	}

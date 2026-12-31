@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Data
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/api/v1/auth")
 public class UserAuthController {
 
     private final UserAuthService userAuthService;
@@ -25,16 +25,17 @@ public class UserAuthController {
 
 
     @PostMapping("/register")
-    public ResponseEntity<Response> registerUser(@Valid @RequestBody AccountRegistrationDto userModel) throws MessagingException {
-        return userAuthService.registerUser(userModel);
+    public ResponseEntity<?> registerUser(@Valid @RequestBody AccountRegistrationDto accountRegistrationDto) throws MessagingException {
+        return ResponseEntity.ok(userAuthService.registerUser(accountRegistrationDto));
     }
-
-    @PostMapping("/login")
+    
+    @PostMapping("/sessions")
     public ResponseEntity<?> loginUser(@Valid @RequestBody LoginRequestDto user) {
         return ResponseEntity.ok(userAuthService.authenticateUser(user));
     }
 
-    @PostMapping("/daoAuth")
+
+    @PostMapping("/sessions/dao")
     public ResponseEntity<?> loginUserByDaoAuth(@Valid @RequestBody LoginRequestDto loginRequestDto) {
         userAuthService.login(loginRequestDto);
 
@@ -43,31 +44,31 @@ public class UserAuthController {
     }
 
 
-    @PostMapping("/forgot-password")
+    @PostMapping("/password-resets")
     public ResponseEntity<?> verifyConfirmNewPassword(@RequestBody ForgetPasswordRequestDto forgetPasswordRequestDto) throws MessagingException {
         return ResponseEntity.ok(userService.forgotPassword(forgetPasswordRequestDto));
 
     }
 
-    @PostMapping("/verify-forgotPassword")
+    @PostMapping("/password-resets/verification")
     public ResponseEntity<?> verifyForgotPassword(@RequestBody ForgetPasswordVerifyDto forgetPasswordVerifyDto) throws MessagingException {
         return ResponseEntity.ok(userService.verifyForgotPassword(forgetPasswordVerifyDto));
 
     }
 
 
-    @PostMapping("/verify-otp")
+    @PostMapping("/otp-verifications")
     public ResponseEntity<?> verifyOtp(@RequestBody OtpRequestDto otpRequestDto) {
         return ResponseEntity.ok(otpService.verifyOtp(otpRequestDto));
     }
 
-    @PostMapping("/resend-Otp")
+    @PostMapping("/otp-deliveries")
     public ResponseEntity<?> resendOtp(@RequestBody EmailResend emailResend) throws MessagingException {
         return otpService
                 .generateAndSendOtp(emailResend.email());
     }
 
-    @PatchMapping("/edit-email")
+    @PatchMapping("/otp-email")
     public ResponseEntity<?> editOtpEmail(@RequestBody EditOtpEmailDto editOtpEmailDto) throws MessagingException {
         return otpService.editOtpEmail(editOtpEmailDto.previousEmail(), editOtpEmailDto.newEmail());
     }

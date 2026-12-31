@@ -41,7 +41,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain basicAuthentication(HttpSecurity httpSecurity) {
-        return httpSecurity
+        httpSecurity
                 //this means give any request that is coming basic authentication
                 //request matcher comes first
                 .authorizeHttpRequests(auth -> auth.requestMatchers(
@@ -50,14 +50,9 @@ public class SecurityConfig {
                                         "/v3/api-docs/**",
                                         "/swagger-resources/**",
                                         "/webjars/**",
-                                        "/api/auth/**",
-                                        //the reason why i think product shouldnt be authenticated is because we still need to show the producst even before the user login
-                                        "/api/products/**",
-                                        //i will still come back and add authentication to this
-                                        "/api/v1/productReviews/getAllProductsReview",
-                                        "/api/v1/productReviews/createProductReviews"
-//                                        "/api/v1/carts/**"
-//                                        "/api/stores/register"
+                                        "/api/v1/auth/**",
+                                        "/api/v1/users/**",
+                                        "/api/v1/reviews"
                                 ).permitAll()
                                 .anyRequest()
                                 .authenticated()
@@ -68,11 +63,10 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
-                //i will use my own custom method for this
-//                .authenticationProvider(daoAuthenticationProvider())
-//                .exceptionHandling(ex -> ex.authenticationEntryPoint(customAuthenticationEntryPoint))
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-                .build();
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(customAuthenticationEntryPoint))
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+
+        return httpSecurity.build();
     }
 
     @Bean
@@ -84,7 +78,6 @@ public class SecurityConfig {
     }
 
     @Bean
-    //this provider manager implements Authentication manager
     public ProviderManager providerManager() {
         return new ProviderManager(daoAuthenticationProvider());
     }
